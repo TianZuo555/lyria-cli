@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "lyria-cli"
+version = "0.1.0"
+description = "CLI for Google DeepMind Lyria music generation (lyria-4, lyria-3.5, lyria-3-clip-preview) with built-in cost tracking."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "google-genai>=3.6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[project.scripts]
+lyria = "lyria_cli.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lyria_cli"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
