@@ -1,6 +1,6 @@
 # lyria-cli
 
-Command-line tool for Google DeepMind **Lyria** music generation (`lyria-4`, `lyria-3.5`, `lyria-3-clip-preview`) via the Gemini Interactions API (`google-genai>=3.6.0`), with automatic API key reuse from Nano Banana MCP config and built-in per-call cost tracking.
+Command-line tool for Google DeepMind **Lyria** music generation (`lyria-4`, `lyria-3.5`, `lyria-3-clip-preview`) via the Gemini Interactions API (`google-genai>=3.6.0`), with built-in per-call and monthly cost tracking.
 
 ## Install
 
@@ -8,13 +8,20 @@ Command-line tool for Google DeepMind **Lyria** music generation (`lyria-4`, `ly
 uv tool install -e .
 ```
 
-## API Key Resolution
+## API Key Configuration
 
-Resolved automatically in order (never copied or printed):
+Resolved automatically in order (never printed in output):
 
-1. `LYRIA_API_KEY`
-2. `GEMINI_API_KEY`
-3. `~/.gemini/config/mcp_config.json` (`mcpServers.nanobanana.env.GEMINI_API_KEY`)
+1. `LYRIA_API_KEY` environment variable
+2. `GEMINI_API_KEY` environment variable
+3. `~/.config/lyria-cli/.env` (supports `GEMINI_API_KEY=...`, `LYRIA_API_KEY=...`, and optional `LYRIA_MONTHLY_BUDGET_USD=...`)
+
+Example `~/.config/lyria-cli/.env`:
+
+```bash
+GEMINI_API_KEY="your-paid-gemini-api-key"
+LYRIA_MONTHLY_BUDGET_USD="10"
+```
 
 ## Pricing
 

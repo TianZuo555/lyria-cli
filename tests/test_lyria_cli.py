@@ -12,42 +12,36 @@ import pytest
 
 from lyria_cli.auth import resolve_api_key
 from lyria_cli.cli import main
-from lyria_cli.ledger import get_last_interaction_id, summarize_costs
+from lyria_cli.ledger import (
+    get_last_interaction_id,
+    get_monthly_budget_usd,
+    summarize_costs,
+)
 from lyria_cli.pricing import validate_request
 
 
-def test_resolve_api_key_prefers_env_then_mcp(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    mcp_file = tmp_path / "mcp_config.json"
-    mcp_file.write_text(
-        json.dumps(
-            {
-                "mcpServers": {
-                    "nanobanana": {
-                        "env": {
-                            "GEMINI_API_KEY": "test-key-from-mcp",
-                            "NANOBANANA_MONTHLY_BUDGET_USD": "10",
-                        }
-                    }
-                }
-            }
-        ),
+def test_resolve_api_key_prefers_env_then_dotenv(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    env_file = tmp_path / ".env"
+    env_file.write_text(
+        '# Local config\nGEMINI_API_KEY="test-key-from-dotenv"\nLYRIA_MONTHLY_BUDGET_USD=10\n',
         encoding="utf-8",
     )
 
     monkeypatch.delenv("LYRIA_API_KEY", raising=False)
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
-    res = resolve_api_key(mcp_config_path=mcp_file)
-    assert res.api_key == "test-key-from-mcp"
-    assert "nanobanana" in res.source
-    assert res.nanobanana_monthly_budget_usd == 10.0
+    monkeypatch.delenv("LYRIA_MONTHLY_BUDGET_USD", raising=False)
+    res = resolve_api_key(env_file_path=env_file)
+    assert res.api_key == "test-key-from-dotenv"
+    assert "GEMINI_API_KEY" in res.source
+    assert get_monthly_budget_usd(env_file_path=env_file) == 10.0
 
     monkeypatch.setenv("GEMINI_API_KEY", "test-key-from-env")
-    res2 = resolve_api_key(mcp_config_path=mcp_file)
+    res2 = resolve_api_key(env_file_path=env_file)
     assert res2.api_key == "test-key-from-env"
     assert res2.source == "env:GEMINI_API_KEY"
 
     monkeypatch.setenv("LYRIA_API_KEY", "test-key-from-lyria-env")
-    res3 = resolve_api_key(mcp_config_path=mcp_file)
+    res3 = resolve_api_key(env_file_path=env_file)
     assert res3.api_key == "test-key-from-lyria-env"
     assert res3.source == "env:LYRIA_API_KEY"
 

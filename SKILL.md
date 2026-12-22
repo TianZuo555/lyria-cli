@@ -1,6 +1,6 @@
 ---
 name: lyria
-description: Generate and iteratively edit music tracks with Google DeepMind Lyria models (lyria-4, lyria-3.5, lyria-3-clip-preview) using the local `lyria` CLI. Automatically reuses the Nano Banana Gemini API key and tracks per-call and monthly spend.
+description: Generate and iteratively edit music tracks with Google DeepMind Lyria models (lyria-4, lyria-3.5, lyria-3-clip-preview) using the local `lyria` CLI with built-in per-call and monthly cost tracking.
 ---
 
 # Lyria Music Generation Skill
@@ -15,12 +15,12 @@ Use the local `lyria` CLI to generate and edit music via Google DeepMind's Lyria
 2. State the updated cumulative spend reported by the CLI (today and this month, plus total calls).
 3. Never run batch/multiple paid generations without confirming the total expected cost with the user first.
 
-## Authentication (Automatic)
+## Authentication
 
 The CLI resolves the Gemini API key in order:
-1. `LYRIA_API_KEY`
-2. `GEMINI_API_KEY`
-3. `~/.gemini/config/mcp_config.json` (`mcpServers.nanobanana.env.GEMINI_API_KEY`)
+1. `LYRIA_API_KEY` environment variable
+2. `GEMINI_API_KEY` environment variable
+3. `~/.config/lyria-cli/.env` (`LYRIA_API_KEY` or `GEMINI_API_KEY`)
 
 Verify setup without spending money:
 ```bash

@@ -8,6 +8,8 @@ from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .auth import get_env_file_path, parse_env_file
+
 DEFAULT_LEDGER_PATH = Path.home() / ".config" / "lyria-cli" / "ledger.jsonl"
 
 
@@ -48,8 +50,11 @@ def get_ledger_path() -> Path:
     return DEFAULT_LEDGER_PATH
 
 
-def get_monthly_budget_usd() -> float | None:
+def get_monthly_budget_usd(env_file_path: Path | None = None) -> float | None:
     raw = os.environ.get("LYRIA_MONTHLY_BUDGET_USD", "").strip()
+    if not raw:
+        file_vars = parse_env_file(env_file_path or get_env_file_path())
+        raw = file_vars.get("LYRIA_MONTHLY_BUDGET_USD", "").strip()
     if not raw:
         return None
     try:

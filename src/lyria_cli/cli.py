@@ -327,12 +327,10 @@ def cmd_doctor(args: argparse.Namespace) -> int:
 
     key_status = "MISSING"
     key_source = None
-    nb_budget = None
     try:
         res = resolve_api_key()
         key_status = f"OK ({len(res.api_key)} chars, prefix={res.api_key[:4]}...)"
         key_source = res.source
-        nb_budget = res.nanobanana_monthly_budget_usd
     except Exception as exc:
         key_status = f"ERROR: {exc}"
 
@@ -347,7 +345,6 @@ def cmd_doctor(args: argparse.Namespace) -> int:
                     "google_genai_version": genai_ver,
                     "api_key_status": key_status,
                     "api_key_source": key_source,
-                    "nanobanana_monthly_budget_usd": nb_budget,
                     "lyria_monthly_budget_usd": summary.monthly_budget_usd,
                     "ledger_path": str(ledger),
                     "today_usd": summary.today_usd,
@@ -371,11 +368,8 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     )
     if summary.monthly_budget_usd is not None:
         print(f"Lyria budget  : ${summary.monthly_budget_usd:.2f}/month")
-    elif nb_budget is not None:
-        print(
-            f"Note          : Nano Banana budget is ${nb_budget:.2f}/month "
-            "(set LYRIA_MONTHLY_BUDGET_USD to cap Lyria spend)"
-        )
+    else:
+        print("Lyria budget  : unlimited (set LYRIA_MONTHLY_BUDGET_USD to cap monthly spend)")
     return 0 if key_source else 1
 
 
@@ -559,7 +553,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     # doctor
     p_doc = sub.add_parser(
-        "doctor", help="Verify SDK, reused Gemini API key, and local spend ledger."
+        "doctor", help="Verify SDK, Gemini API key, and local spend ledger."
     )
     p_doc.add_argument("--json", action="store_true")
 
